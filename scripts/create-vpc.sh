@@ -1,5 +1,5 @@
 #!/bin/bash
-
+set -e
 AWS="/mnt/c/Program Files/Amazon/AWSCLIV2/aws.exe"
 
 echo "Creating VPC..."
@@ -14,6 +14,10 @@ echo "VPC ID: $VPC_ID"
 "$AWS" ec2 create-tags --resources $VPC_ID \
   --tags Key=Project,Value=voicebot Key=Owner,Value=prince
 
+"$AWS" ec2 modify-vpc-attribute \
+  --vpc-id $VPC_ID \
+  --enable-dns-hostnames
+
 echo "Creating Subnet..."
 
 SUBNET_ID=$("$AWS" ec2 create-subnet \
@@ -23,6 +27,9 @@ SUBNET_ID=$("$AWS" ec2 create-subnet \
   --output text | tr -d '\r')
 
 echo "Subnet ID: $SUBNET_ID"
+"$AWS" ec2 modify-subnet-attribute \
+  --subnet-id $SUBNET_ID \
+  --map-public-ip-on-launch
 
 echo "Creating Internet Gateway..."
 

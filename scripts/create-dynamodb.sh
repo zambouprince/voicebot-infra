@@ -1,5 +1,5 @@
 #!/bin/bash
-
+set -e
 AWS="/mnt/c/Program Files/Amazon/AWSCLIV2/aws.exe"
 
 TABLE_NAME="voicebot-conversations"

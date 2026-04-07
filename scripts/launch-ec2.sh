@@ -1,6 +1,15 @@
 #!/bin/bash
+set -e
 
 AWS="/mnt/c/Program Files/Amazon/AWSCLIV2/aws.exe"
+
+SUBNET_ID=$1
+SG_ID=$2
+
+if [ -z "$SUBNET_ID" ] || [ -z "$SG_ID" ]; then
+  echo "Usage: ./launch-ec2.sh <subnet-id> <security-group-id>"
+  exit 1
+fi
 
 echo "Finding latest Amazon Linux 2023 AMI..."
 
@@ -18,8 +27,8 @@ INSTANCE_ID=$("$AWS" ec2 run-instances \
   --image-id $AMI_ID \
   --instance-type t3.micro \
   --key-name voicebot-key \
-  --security-group-ids sg-066cf72ef6bbfe705 \
-  --subnet-id subnet-0a790ee66fc856bc4 \
+  --security-group-ids $SG_ID \
+  --subnet-id $SUBNET_ID \
   --query "Instances[0].InstanceId" \
   --output text | tr -d '\r')
 
